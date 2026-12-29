@@ -18,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.SkullBlock;
+import org.joml.Matrix4f;
 
 public class GraveEntityRenderer extends EntityRenderer<Entity, EntityRenderState> {
     private final SkullModelBase skullBlockEntityModel;
@@ -43,10 +44,10 @@ public class GraveEntityRenderer extends EntityRenderer<Entity, EntityRenderStat
         float g = Mth.sin(renderState.ageInTicks / 10.0F) * 0.1F + 0.1F;
         poseStack.translate(0.0F, g+0.15, 0.0F);
         float h = ItemEntity.getSpin(renderState.ageInTicks, 0);
-        poseStack.mulPose(Axis.YP.rotation(h));
-        poseStack.mulPose(Axis.XP.rotationDegrees(180));
+        poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotation(h)));
+        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotationDegrees(180)));
         SkullModelBase.State skullModelState = new SkullModelBase.State();
-        submitNodeCollector.submitModel(skullBlockEntityModel, skullModelState, poseStack, layer, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0, null);
+        submitNodeCollector.submitModel(skullBlockEntityModel,skullModelState, poseStack, layer, renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();
     }
 }

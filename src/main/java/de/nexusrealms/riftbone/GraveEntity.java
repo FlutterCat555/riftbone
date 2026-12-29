@@ -1,5 +1,6 @@
 package de.nexusrealms.riftbone;
 
+import net.minecraft.util.Prediction;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -259,7 +260,7 @@ public class GraveEntity extends Entity {
 //                }
             });
             unslotted.forEach(stack -> {
-                playerInventory.placeItemBackInInventory(stack, false);
+                playerInventory.placeItemBackInInventory(stack, Prediction.PREDICTED);
             });
             this.discard();
             if(this.level() instanceof ServerLevel && ((ServerLevel) this.level()).getGameRules().get(Riftbone.ENABLE_GRAVE_DESPAWN_SOUND)) {
