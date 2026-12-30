@@ -1,6 +1,7 @@
 package de.nexusrealms.riftbone.mixin;
 
 import de.nexusrealms.riftbone.Riftbone;
+import de.nexusrealms.riftbone.compat.CombatAmenitiesCompat;
 import net.minecraft.world.Container;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,10 +18,12 @@ public class InventoryMixin {
     public void removeComponentOnInsert(int slot, ItemStack stack, CallbackInfoReturnable<Boolean> cir){
         if(stack.has(Riftbone.SAVED_SLOT)) stack.remove(Riftbone.SAVED_SLOT);
 //        if(stack.has(TrinketsCompat.SAVED_TRINKET_SLOT)) stack.remove(TrinketsCompat.SAVED_TRINKET_SLOT);
+        if(stack.has(CombatAmenitiesCompat.SAVED_CA_SLOT)) stack.remove(CombatAmenitiesCompat.SAVED_CA_SLOT);
     }
     @Inject(method = "Lnet/minecraft/world/entity/player/Inventory;setItem(ILnet/minecraft/world/item/ItemStack;)V", at = @At("HEAD"), remap = false)
     public void removeComponentOnSet(int slot, ItemStack stack, CallbackInfo ci){
         if(stack.has(Riftbone.SAVED_SLOT)) stack.remove(Riftbone.SAVED_SLOT);
 //        if(stack.has(TrinketsCompat.SAVED_TRINKET_SLOT)) stack.remove(TrinketsCompat.SAVED_TRINKET_SLOT);
+        if(stack.has(CombatAmenitiesCompat.SAVED_CA_SLOT)) stack.remove(CombatAmenitiesCompat.SAVED_CA_SLOT);
     }
 }

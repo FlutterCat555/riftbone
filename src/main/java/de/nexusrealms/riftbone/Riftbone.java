@@ -3,6 +3,7 @@ package de.nexusrealms.riftbone;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.serialization.Codec;
+import de.nexusrealms.riftbone.compat.CombatAmenitiesCompat;
 import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -33,7 +34,6 @@ public class Riftbone implements ModInitializer {
 	// That way, it's clear which mod wrote info, warnings, and errors.
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 	public static final DataComponentType<Integer> SAVED_SLOT = DataComponentType.<Integer>builder().persistent(Codec.INT).build();
-
 	public static final EntityType<GraveEntity> GRAVE = EntityType.Builder.<GraveEntity>of(GraveEntity::new, MobCategory.MISC).sized(0.4375F, 0.4375F).build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "grave")));
 
 	public static final TagKey<Item> SOULBOUND = TagKey.create(BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath(MOD_ID, "soulbound"));
@@ -47,6 +47,7 @@ public class Riftbone implements ModInitializer {
 	public static final GameRule<Boolean> QUICK_LOOTING_ALLOWED = Registry.register(BuiltInRegistries.GAME_RULE, Identifier.fromNamespaceAndPath(MOD_ID, "quick_looting_allowed"), new GameRule<>(GameRuleCategory.PLAYER, GameRuleType.BOOL, BoolArgumentType.bool(), GameRuleTypeVisitor::visitBoolean, Codec.BOOL, (value) -> value ? 1 : 0, true, FeatureFlagSet.of()));
 
 	public static boolean isTrinketsLoaded = false;
+	public static boolean isCALoaded = false;
 	@Override
 	public void onInitialize() {
 		// This code runs as soon as Minecraft is in a mod-load-ready state.
@@ -55,8 +56,12 @@ public class Riftbone implements ModInitializer {
 		Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "saved_slot"), SAVED_SLOT);
 		Registry.register(BuiltInRegistries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "grave"), GRAVE);
 		LOGGER.info("Hello Fabric world!");
+
 		isTrinketsLoaded = FabricLoader.getInstance().isModLoaded("trinkets");
+		isCALoaded = FabricLoader.getInstance().isModLoaded("combatamenities");
+
 //		TrinketsCompat.init();
+		CombatAmenitiesCompat.init();
 		SoulboundCallback.IS_SOULBOUND.register((oldPlayer, stack) -> stack.is(SOULBOUND));
 	}
 }

@@ -1,25 +1,18 @@
 package de.nexusrealms.riftbone;
 
+import de.nexusrealms.riftbone.compat.CombatAmenitiesCompat;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Entity.MovementEmission;
-import net.minecraft.world.entity.EntityReference;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.MenuProvider;
@@ -40,7 +33,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import javax.xml.crypto.Data;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -48,21 +40,20 @@ import java.util.UUID;
 
 public class GraveEntity extends Entity {
     protected static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> OWNER = SynchedEntityData.defineId(GraveEntity.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
-
     public GraveEntity(EntityType<?> type, Level world) {
         super(type, world);
     }
-    public GraveEntity(Player entity) {
-        super(Riftbone.GRAVE, entity.level());
-        entityData.set(OWNER, Optional.of(EntityReference.of(entity)));
-        if (entity.level() instanceof ServerLevel && ((ServerLevel) entity.level()).getGameRules().get(Riftbone.ENABLE_GRAVE_SUFFIX)) {
-            setCustomName(Component.literal(entity.getName().getString() + "'s grave"));
+    public GraveEntity(Player player) {
+        super(Riftbone.GRAVE, player.level());
+        entityData.set(OWNER, Optional.of(EntityReference.of(player)));
+        if (player.level() instanceof ServerLevel && ((ServerLevel) player.level()).getGameRules().get(Riftbone.ENABLE_GRAVE_SUFFIX)) {
+            setCustomName(Component.literal(player.getName().getString() + "'s grave"));
         } else {
-            setCustomName(Component.literal(entity.getName().getString()));
+            setCustomName(Component.literal(player.getName().getString()));
         }
-        placeItemsInGrave(entity);
-        copyPosition(entity);
-//        TrinketsCompat.onGraveSpawn(entity);
+        placeItemsInGrave(player);
+        copyPosition(player);
+//        TrinketsCompat.onGraveSpawn(player);
     }
 
     private void addStack(Player player, ItemStack stack, int slot) {
@@ -71,11 +62,12 @@ public class GraveEntity extends Entity {
             inventory.addItem(stack);
         }
     }
-    private void placeItemsInGrave(Player entity) {
-        for (int i = 0; i < entity.getInventory().getContainerSize(); i++) {
-            addStack(entity, entity.getInventory().getItem(i), i);
+    private void placeItemsInGrave(Player player) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            addStack(player, player.getInventory().getItem(i), i);
         }
-//        TrinketsCompat.addTrinketsToGrave(inventory, entity);
+        CombatAmenitiesCompat.addCASlotsToGrave(inventory,player);
+//        TrinketsCompat.addTrinketsToGrave(inventory, player);
     }
     private final SimpleContainer inventory = new SimpleContainer(54) {
         public ItemStack removeItemNoUpdate(int slot) {
@@ -241,14 +233,15 @@ public class GraveEntity extends Entity {
             List<ItemStack> unslotted = new ArrayList<>();
             Inventory playerInventory = player.getInventory();
             inventory.items.forEach(stack -> {
+                if(!CombatAmenitiesCompat.handleQuickLoot(stack,player)) {
 //                if (!TrinketsCompat.handleQuickLoot(stack, unslotted, player)) {
                     if (stack.has(Riftbone.SAVED_SLOT)) {
                         int slot = stack.get(Riftbone.SAVED_SLOT);
                         stack.remove(Riftbone.SAVED_SLOT);
                         if (playerInventory.getItem(slot).isEmpty() || ItemEntity.areMergable(stack, playerInventory.getItem(slot))) {
-                            if(slot >= Inventory.INVENTORY_SIZE) {
+                            if (slot >= Inventory.INVENTORY_SIZE) {
                                 playerInventory.setItem(slot, stack);
-                            }else {
+                            } else {
                                 playerInventory.add(slot, stack);
                             }
                         } else {
@@ -258,6 +251,7 @@ public class GraveEntity extends Entity {
                         unslotted.add(stack);
                     }
 //                }
+                }
             });
             unslotted.forEach(stack -> {
                 playerInventory.placeItemBackInInventory(stack, Prediction.PREDICTED);
